@@ -69,7 +69,10 @@ type Cand = { L: number[]; C: number[]; forms: DampForm[]; g: number[] }
 const clampTo = (v: number, lim: ParamSpec<string>) =>
   Math.min(lim.max, Math.max(lim.min, v))
 
-/** L and C ranges: 0 is the part in that role ×0.1…×10, clipped. */
+/**
+ * L and C ranges: 0 is the part in that role ×0.1…×10, clipped. A typed
+ * bound beyond the auto one moves it, so min ≤ max always.
+ */
 export function rangesOf(st: Design): StageRng[] {
   const S = st.asst.stages
   const carry = carryOf(st, S)
@@ -78,16 +81,16 @@ export function rangesOf(st: Design): StageRng[] {
     const c = carry[i]
     const L0 = c.ind ? c.ind.L : L_LIM.def
     const C0 = c.cap ? c.cap.c * Math.max(1, c.cap.n) : C_LIM.def
-    const lo = (v: number, x: number, lim: ParamSpec<string>) =>
-      v > 0 ? v : clampTo(x / 10, lim)
-    const hi = (v: number, x: number, lim: ParamSpec<string>) =>
-      v > 0 ? v : clampTo(x * 10, lim)
-    return {
-      lMin: lo(r.lMin, L0, L_LIM),
-      lMax: hi(r.lMax, L0, L_LIM),
-      cMin: lo(r.cMin, C0, C_LIM),
-      cMax: hi(r.cMax, C0, C_LIM),
+    const pair = (a: number, b: number, x: number, lim: ParamSpec<string>) => {
+      const lo = a > 0 ? a : clampTo(x / 10, lim)
+      const hi = b > 0 ? b : clampTo(x * 10, lim)
+      if (lo <= hi) return [lo, hi]
+      // One of the two is typed (clampRng orders two typed ones): keep it.
+      return a > 0 ? [lo, lo] : [hi, hi]
     }
+    const [lMin, lMax] = pair(r.lMin, r.lMax, L0, L_LIM)
+    const [cMin, cMax] = pair(r.cMin, r.cMax, C0, C_LIM)
+    return { lMin, lMax, cMin, cMax }
   })
 }
 

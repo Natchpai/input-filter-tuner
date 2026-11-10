@@ -5,7 +5,7 @@ import { buildPreset } from '../state/presets'
 import { bands, converters, iBus, pBus, rnBus, rnOf } from './bus'
 import { db } from './complex'
 import { emiResult, emiSpectrum } from './emi'
-import { checkRange, metrics } from './metrics'
+import { checkRange, metrics, sweepParam } from './metrics'
 import type { BusConv, Design } from './model'
 import { cornerMetrics } from './oppoint'
 import { peakZout } from './peak'
@@ -194,6 +194,11 @@ describe('EMI, ripple and time domain on the bus', () => {
     expect(slow.per.map((r) => r.fr)).toEqual([500e3, 50e3])
     expect(slow.worst).toBe(1)
     expect(slow.fr).toBe(50e3)
+    // The sweep's |H| at fsw is the same worst case as the results tile.
+    const st = withLoads(d1(), [{ pout: 10, fsw: 50e3 }])
+    const rc = st.blocks.find((b) => b.type === 'rc')!
+    const [pt] = sweepParam(st, rc.id, 'rd', [1.06])
+    expect(pt.hfsw).toBeCloseTo(db(slow.hfsw), 9)
     const own = (st: Design) => metrics(st).ripple.isrc
     const alone = own(
       withLoads({ ...d1(), conv: { ...d1().conv, pout: 1e-9 } }, [

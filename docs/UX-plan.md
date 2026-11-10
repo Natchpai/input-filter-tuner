@@ -143,7 +143,7 @@ Update the doc comment at `value-row.tsx:38-42`.
 
 **Text under the control.**
 - One short visible line: `closed-form Rd 463 mΩ · peak 577 mΩ`.
-- For Rd-Cd, also `Cd ≥ 140 µF`, shown only when Cd is below that value.
+- For Rd-Cd, also `Cd ≈ 5·C = 50 µF`, shown only when Cd is more than one E12 step below 5·C.
 - Everything else from `InfoLines` (section name, n, Rd total, AC loss, C eff, SRF) moves into a `Hint`. Keep `id='info-<id>'` on the element that holds it.
 
 Keep the `data-h` attributes (opt, cf, q, qv) on the menu items and buttons for the browser check.

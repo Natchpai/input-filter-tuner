@@ -56,7 +56,8 @@ Step 0 copies this plan to `docs/M3-plan.md` (same shape as M5-plan.md).
   Rd∥Ld (`RLser`), R across L (`R`, method B)**. Bead window: not in M3.
 - Sizing rule: **both**, default **Target Q**:
   - *Target Q* (reports): peak ≈ Q·Z0. For `rc`: Rd = Z0²/(Z0/Q − rL)
-    (`rdForQ`), Cd = 10/(2π·f0·Rd), i.e. Xcd = Rd/10 at f0 (NP-DR-26001 §7).
+    (`rdForQ`), Cd = 5·C (`cdForC`, NP-DR-26001 §7 rev 0.4; until
+    2026-11-05 it was Cd = 10/(2π·f0·Rd), i.e. Xcd = Rd/10 at f0).
     For `R`: same Rd across L. For `RLpar`/`RLser`: n from
     closedForm(mode, n).peak = Q·Z0, Rd from closedForm.
   - *Least Cd* (Erickson): peak target = Qstab·Z0 = |Rn|/k, n from the
@@ -192,7 +193,7 @@ matter unchanged. `report.test.ts` updated.
    uses the table values, not a formula; E96 checked against
    `LQRx/Images/Resistor_E96.png`), `snap(v, ser)` → nearest/lower/upper.
 3. `closed-form.ts`: `nForPeak(mode, ratio)` (bisection inverse) and
-   `cdForRd(f0, rd)`; round-trip tests and the report numbers above.
+   `cdForRd(f0, rd)` (since 2026-11-05 `cdForC(C)`); round-trip tests and the report numbers above.
 4. State: `AsstSettings`, defaults, adopt, reducer, history + tests.
 5. `engine/design.ts` + `design.test.ts`: steps 1-6 and Apply. Tests: the
    report numbers; least-Cd peak vs `optimizeParam` within 1 %; "Done

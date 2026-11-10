@@ -130,12 +130,14 @@ export function sweepParam(
   values: number[]
 ) {
   const [fLo, fHi] = checkRange(st)
+  // Worst case over every converter's fsw, as metrics().ripple.hfsw.
+  const fsws = [...new Set(converters(st).map((c) => c.fsw))]
   return values.map((v) => {
     const s2 = withParam(st, id, key, v)
     return {
       v,
       peak: peakZout(s2, fLo, fHi, SC1, 160).v,
-      hfsw: db(abs(point(s2, st.conv.fsw).Hopen)),
+      hfsw: db(Math.max(...fsws.map((f) => abs(point(s2, f).Hopen)))),
     }
   })
 }

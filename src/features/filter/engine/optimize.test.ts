@@ -7,7 +7,7 @@ import type { StageVals } from './design'
 import { snap } from './eseries'
 import { metrics } from './metrics'
 import type { Design, OptGoal } from './model'
-import { applyOpt, optContext, optimize, rhoOf } from './optimize'
+import { applyOpt, optContext, optimize, rangesOf, rhoOf } from './optimize'
 
 /** D1 (NP-DR-26001, 48 V 100 W, 22 uH / 10 uF) with the optimizer on. */
 function d1(goal: OptGoal, more: Partial<Design['asst']> = {}): Design {
@@ -148,4 +148,20 @@ test('D4 EMI with 1 stage and 1 % loss cannot be met: not reachable', () => {
   })
   expect(r.reachable).toBe(false)
   expect(r.warnings.join(' ')).toMatch(/No design in the L and C ranges/)
+})
+
+describe('ranges', () => {
+  test('a typed bound beyond the auto one moves it: never inverted', () => {
+    // D1 has L = 22 µH, C = 10 µF: auto is 2.2…220 µH and 1…100 µF.
+    const auto = { lMin: 0, lMax: 0, cMin: 0, cMax: 0 }
+    const rng = (r: Partial<typeof auto>) =>
+      rangesOf(d1('cd', { rng: [{ ...auto, ...r }, auto] }))[0]
+    const a = rng({})
+    expect(a.lMin).toBeCloseTo(2.2e-6, 12)
+    expect(a.lMax).toBeCloseTo(220e-6, 12)
+    expect(rng({ lMin: 1e-3 })).toMatchObject({ lMin: 1e-3, lMax: 1e-3 })
+    expect(rng({ lMax: 1e-6 })).toMatchObject({ lMin: 1e-6, lMax: 1e-6 })
+    expect(rng({ cMin: 1e-3 })).toMatchObject({ cMin: 1e-3, cMax: 1e-3 })
+    expect(rng({ cMax: 1e-7 })).toMatchObject({ cMin: 1e-7, cMax: 1e-7 })
+  })
 })
