@@ -13,6 +13,7 @@ import {
   emiResult,
   limVal,
   type Metrics,
+  pBus,
   point,
   bands as busBands,
   sectionOf,
@@ -972,7 +973,9 @@ function timePlot(S: Design, C: PlotColors, r: TranResult | null): PlotResult {
     })
     const q = r.step[r.stepWorst]
     const bad = r.step.find((x) => x.status === 'unstable')
-    const pl = Math.min(Math.max(0, S.conv.pLight), S.conv.pout)
+    // Every converter steps together: show the bus totals (as the report).
+    const pFull = pBus(S, 'full')
+    const pl = Math.min(Math.max(0, pBus(S, 'light')), pFull)
     return {
       main: {
         traces,
@@ -983,7 +986,7 @@ function timePlot(S: Design, C: PlotColors, r: TranResult | null): PlotResult {
       },
       note: bad
         ? `Unstable at ${fmtSI(bad.vin, 'V')}: the ringing grows under constant power.`
-        : `Load step ${fmtSI(pl, 'W')} → ${fmtSI(S.conv.pout, 'W')} at 0 and back at ${fmtSI(q.tDown, 's')}. ` +
+        : `Load step ${fmtSI(pl, 'W')} → ${fmtSI(pFull, 'W')} at 0 and back at ${fmtSI(q.tDown, 's')}. ` +
           `Worst ${fmtSI(q.vin, 'V')}: V min ${fmtSI(q.vMin, 'V')}, dip ${fmtSI(q.droop, 'V')}` +
           (q.fRing ? `, rings at ${fmtSI(q.fRing, 'Hz')}.` : '.'),
     }

@@ -307,3 +307,15 @@ describe('every preset (test 8)', () => {
     }
   })
 })
+
+describe('load-step voltage window', () => {
+  it('stops as unstable once V falls below −Vin', () => {
+    // Z0 = 20 Ω against a 1.67 A clamp current: the first dip passes −Vin
+    // but stays above −4·Vin.
+    const vin = 12
+    const r = loadStepRun(rlc(0.05, 400e-6, 1e-6, vin), vin)
+    expect(r.status).toBe('unstable')
+    expect(r.vMin).toBeLessThan(-vin)
+    expect(r.vMin).toBeGreaterThan(-1.2 * vin)
+  })
+})

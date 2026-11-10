@@ -181,6 +181,7 @@ describe('EMI, ripple and time domain on the bus', () => {
       b = metrics(half()).ripple
     expect(rel(b.isrc, a.isrc)).toBeLessThan(1e-9)
     expect(rel(b.vout, a.vout)).toBeLessThan(1e-9)
+    expect(rel(b.iacRms, a.iacRms)).toBeLessThan(1e-9)
     // Each d1() call makes new block ids: compare in block order.
     const va = Object.values(a.perBlock),
       vb = Object.values(b.perBlock)

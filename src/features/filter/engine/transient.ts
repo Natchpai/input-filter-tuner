@@ -485,7 +485,7 @@ function runToSettle(
     const v = sim.vOut(),
       i = sim.iSrc()
     tr.add(sim.t, v, cur())
-    if (!Number.isFinite(v) || Math.abs(v) > 4 * vin)
+    if (!Number.isFinite(v) || v < -vin || v > 4 * vin)
       return { status: 'unstable', tSettle: NaN }
     const dv = Math.abs(v - vF),
       di = Math.abs(i - iF)

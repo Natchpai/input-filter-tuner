@@ -304,7 +304,11 @@ export function metrics(st: Design): Metrics {
   // Same fr: the currents add in phase. Different fr: losses add, source
   // ripple and pin ripple add as root-sum-square of the peak amplitudes.
   const byF = new Map<number, number>()
-  for (const r of per) byF.set(r.fr, (byF.get(r.fr) ?? 0) + r.ih)
+  const iacByF = new Map<number, number>()
+  for (const r of per) {
+    byF.set(r.fr, (byF.get(r.fr) ?? 0) + r.ih)
+    iacByF.set(r.fr, (iacByF.get(r.fr) ?? 0) + r.iacRms)
+  }
   const acLoss: Record<string, number> = {}
   const on = st.blocks.filter((b) => b.on)
   const isrcs: number[] = [],
@@ -350,7 +354,7 @@ export function metrics(st: Design): Metrics {
       N: rw.N,
       D: rw.D,
       io: rw.io,
-      iacRms: rss(per.map((r) => r.iacRms)),
+      iacRms: rss([...iacByF.values()]),
       fr: rw.fr,
       ih: rw.ih,
       hfr: rw.hfr,

@@ -1,6 +1,7 @@
 // Plot traces: user text reaches Plotly in a form it decodes.
 import { expect, test } from 'vitest'
 import { metrics } from '../engine'
+import { mkLoad } from '../state/defaults'
 import { buildPreset } from '../state/presets'
 import { curveSets } from './curves'
 import type { PlotColors } from './theme-colors'
@@ -80,4 +81,15 @@ test('frequency axes: a label per decade, 8 minor grid lines (2 to 9)', () => {
     expect(xa.dtick, tab).toBe(1)
     expect(xa.minor, tab).toMatchObject({ dtick: 'D1', showgrid: true })
   }
+})
+
+test('load-step note gives the bus power when several converters step', () => {
+  const st = buildPreset(1)
+  st.tran = { ...st.tran, on: true }
+  st.plot = { ...st.plot, tab: 'time', tview: 'step' }
+  const note = (s: typeof st) =>
+    buildPlot(s, curveSets(s), metrics(s), [], C).note
+  expect(note(st)).toContain('→ 100 W at 0')
+  const two = { ...st, loads: [mkLoad(st.conv, 'X2', { pout: 50 }, 'x2')] }
+  expect(note(two)).toContain('→ 150 W at 0')
 })

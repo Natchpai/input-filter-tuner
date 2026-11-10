@@ -193,7 +193,7 @@ function DampHelpers({ S, b }: { S: Design; b: Block }) {
   // The rest is in the block's hint (InfoLines).
   const cf = closedFormFor(S, b)
   const sec = sectionOf(S, b.id)
-  const cdMin = isRc && sec ? 0.9 * cdForC(sec.C) : null
+  const cdMin = isRc && sec ? 10 ** (-1 / 12) * cdForC(sec.C) : null
   const cdLow = isRc && cdMin !== null && b.cd < cdMin
   // Source marks: ¹ closed form, ² the Cd rule. One line open at a time.
   const srcText = dampSources(S, b)
